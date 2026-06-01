@@ -1,0 +1,146 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary: #8B1A2E;
+  --primary-hover: #6B1222;
+  --primary-light: #F9EAED;
+  --bg-main: #FAF7F7;
+  --border-color: #E8D5D5;
+  --text-muted: #A87878;
+  --success: #16a34a;
+  --warning: #d97706;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-main); }
+::-webkit-scrollbar-thumb { background: #D4AAAF; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #A87878; }
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-sm font-medium transition-all duration-150 cursor-pointer border;
+  }
+  .btn-primary {
+    @apply bg-primary text-white border-primary hover:bg-primary-hover;
+  }
+  .btn-secondary {
+    @apply bg-white text-gray-700 border-brand-border hover:bg-brand-bg;
+  }
+  .btn-danger {
+    @apply bg-red-50 text-red-700 border-red-200 hover:bg-red-100;
+  }
+  .btn-success {
+    @apply bg-green-50 text-green-700 border-green-200 hover:bg-green-100;
+  }
+  .badge-l1 {
+    @apply text-xs px-1.5 py-0.5 rounded font-semibold bg-red-100 text-red-700;
+  }
+  .badge-l2 {
+    @apply text-xs px-1.5 py-0.5 rounded font-semibold bg-orange-100 text-orange-700;
+  }
+  .badge-l3 {
+    @apply text-xs px-1.5 py-0.5 rounded font-semibold bg-yellow-100 text-yellow-700;
+  }
+  .badge-task {
+    @apply text-xs px-1.5 py-0.5 rounded font-semibold bg-blue-100 text-blue-700;
+  }
+  .badge-generic {
+    @apply text-xs px-1.5 py-0.5 rounded font-semibold bg-gray-100 text-gray-700;
+  }
+  .badge-draft {
+    @apply text-xs px-2 py-0.5 rounded-full font-semibold bg-gray-100 text-gray-600;
+  }
+  .badge-submitted {
+    @apply text-xs px-2 py-0.5 rounded-full font-semibold bg-blue-100 text-blue-700;
+  }
+  .badge-approved {
+    @apply text-xs px-2 py-0.5 rounded-full font-semibold bg-green-100 text-green-700;
+  }
+  .badge-rejected {
+    @apply text-xs px-2 py-0.5 rounded-full font-semibold bg-red-100 text-red-700;
+  }
+  .form-input {
+    @apply w-full px-3 py-2 border border-brand-border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary bg-white;
+  }
+  .form-textarea {
+    @apply w-full px-3 py-2 border border-brand-border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary bg-white resize-none;
+  }
+  .form-select {
+    @apply w-full px-3 py-2 border border-brand-border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary bg-white;
+  }
+  .form-label {
+    @apply block text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1.5;
+  }
+  .card {
+    @apply bg-white rounded-xl border border-brand-border shadow-sm;
+  }
+  .modal-overlay {
+    @apply fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4;
+  }
+  .modal-box {
+    @apply bg-white rounded-xl border border-brand-border shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto;
+  }
+  .modal-header {
+    @apply flex items-center justify-between px-6 py-4 border-b border-brand-border;
+  }
+  .modal-title {
+    @apply text-base font-semibold text-gray-900;
+  }
+  .modal-footer {
+    @apply flex justify-end gap-2 px-6 py-4 border-t border-brand-border;
+  }
+  .tab-btn {
+    @apply px-4 py-2.5 text-sm font-medium border-b-2 transition-colors duration-150;
+  }
+  .tab-btn-active {
+    @apply border-primary text-primary;
+  }
+  .tab-btn-inactive {
+    @apply border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300;
+  }
+  .tree-node-row {
+    @apply flex items-center gap-1.5 px-2.5 py-1.5 rounded cursor-pointer transition-all duration-150 text-gray-600 select-none;
+  }
+  .tree-node-row:hover {
+    @apply bg-[#F5EEEE] text-gray-900;
+  }
+  .tree-node-row-active {
+    @apply bg-primary-light text-primary font-medium;
+  }
+
+  /* ── Template Builder ── */
+  .template-sidebar {
+    @apply w-[280px] shrink-0 border-r border-brand-border bg-white flex flex-col h-full;
+  }
+  .template-topic-row {
+    @apply flex items-center gap-1.5 px-2.5 py-2 rounded-md cursor-pointer transition-all duration-150 text-gray-600 select-none;
+  }
+  .template-topic-row:hover {
+    @apply bg-[#F5EEEE] text-gray-900;
+  }
+  .template-topic-row-active {
+    @apply bg-primary-light text-primary font-semibold;
+  }
+  .template-topic-input {
+    @apply bg-transparent border-none outline-none text-sm font-medium w-full px-0 py-0 focus:ring-0;
+  }
+  .template-editor {
+    @apply flex-1 overflow-y-auto p-6 bg-brand-bg;
+  }
+  .template-editor-card {
+    @apply bg-white rounded-xl border border-brand-border shadow-sm p-6 max-w-4xl;
+  }
+  .template-content-area {
+    @apply w-full min-h-[300px] px-4 py-3 border border-brand-border rounded-lg text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary bg-white resize-none font-normal text-gray-700;
+  }
+  .template-add-btn {
+    @apply w-full flex items-center justify-center gap-1.5 py-2.5 text-xs font-semibold text-primary bg-primary-light/40 hover:bg-primary-light rounded-lg border border-dashed border-primary/30 transition-all cursor-pointer;
+  }
+}

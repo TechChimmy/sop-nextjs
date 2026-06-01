@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=https://www.topaz.sh/schema/manifest.json
+---
+model:
+  version: 3
+
+types:
+  # =========================================================================
+  # User and Roles
+  # =========================================================================
+  user: {}
+
+  role:
+    relations:
+      member: user
+    permissions:
+      is_member: member
+
+  # =========================================================================
+  # Categories (Folders/Groupings)
+  # =========================================================================
+  category:
+    relations:
+      owner: user
+      viewer: user | role#member
+      editor: user | role#member
+    permissions:
+      can_view: viewer | editor | owner
+      can_edit: editor | owner
+      can_delete: owner
+
+  # =========================================================================
+  # SOP Documents
+  # =========================================================================
+  document:
+    relations:
+      parent: category
+      owner: user
+      viewer: user | role#member | category#viewer
+      editor: user | role#member | category#editor
+      reviewer: user | role#member
+      publisher: user | role#member
+    permissions:
+      can_view: viewer | editor | reviewer | publisher | owner
+      can_edit: editor | owner
+      can_review: reviewer | owner
+      can_publish: publisher | owner
+      can_delete: owner
+
+  # =========================================================================
+  # Reviews (Feedback and Approval processes)
+  # =========================================================================
+  review:
+    relations:
+      parent: document
+      owner: user
+      reviewer: user | role#member | document#reviewer
+    permissions:
+      can_view: owner | reviewer | parent->can_view
+      can_edit: reviewer | owner
+      can_review: reviewer
+      can_delete: owner
+
+  # =========================================================================
+  # Publishing Workflows
+  # =========================================================================
+  workflow:
+    relations:
+      parent: document
+      owner: user
+      publisher: user | role#member | document#publisher
+    permissions:
+      can_view: owner | publisher | parent->can_view
+      can_edit: publisher | owner
+      can_publish: publisher
+      can_delete: owner

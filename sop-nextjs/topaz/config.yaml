@@ -1,0 +1,26 @@
+---
+version: 2
+logging:
+  prod: true
+  log_level: info
+directory:
+  db_path: /data/directory.db
+  request_timeout: 5s
+api:
+  health:
+    listen_address: "0.0.0.0:8080"
+  metrics:
+    listen_address: "0.0.0.0:8080"
+  services:
+    authorizer:
+      grpc:
+        listen_address: "0.0.0.0:8282"
+      gateway:
+        listen_address: "0.0.0.0:8383"
+opa:
+  instance_id: sop-platform
+  graceful_shutdown_period_seconds: 2
+  local_bundles:
+    paths:
+      - /topaz-config/policy
+    skip_verification: true

@@ -1,0 +1,93 @@
+# =============================================================================
+# Docker Compose — SOP Platform Local Development
+# =============================================================================
+# Runs Topaz authorizer as a sidecar alongside PostgreSQL.
+# Mirrors the AWS ECS task definition pattern where the app container
+# and authorizer share the same network namespace (localhost).
+#
+# Usage:
+#   docker compose up -d          # Start all services
+#   docker compose up topaz -d    # Start only Topaz
+#   docker compose logs topaz     # View Topaz logs
+#   docker compose down           # Stop all services
+# =============================================================================
+
+services:
+  # ---------------------------------------------------------------------------
+  # PostgreSQL — Application Database
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: postgres:15-alpine
+    container_name: sop_platform_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+      POSTGRES_DB: sop_platform
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------------------
+  # Topaz Authorizer — Authorization Sidecar
+  # ---------------------------------------------------------------------------
+  # In production (AWS ECS), this runs as a sidecar container in the same
+  # task definition. The app communicates via localhost:8282 (gRPC) and
+  # localhost:9292 (Directory gRPC).
+  #
+  # Ports:
+  #   8282 — gRPC Authorizer API (policy decisions: Is, Query, DecisionTree)
+  #   8383 — REST Gateway (optional, mirrors gRPC API over HTTP)
+  #   9292 — gRPC Directory API (object/relation management, check)
+  # ---------------------------------------------------------------------------
+  topaz:
+    image: ghcr.io/aserto-dev/topaz:latest
+    container_name: sop-topaz
+    restart: unless-stopped
+    ports:
+      - "8282:8282"   # gRPC Authorizer
+      - "8383:8383"   # REST Gateway
+      - "9292:9292"   # gRPC Directory
+      - "8080:8080"   # Health / Metrics
+    volumes:
+      # Mount the manifest and policy files
+      - ./topaz:/topaz-config:ro
+      # Persist Topaz data (directory DB) across restarts
+      - topaz-data:/data
+      # Persist generated certificates
+      - topaz-certs:/certs
+    environment:
+      # Configure Topaz to run with local file-based config
+      TOPAZ_CERTS_DIR: /certs
+      TOPAZ_DB_DIR: /data
+    command:
+      - "run"
+      - "--config-file"
+      - "/topaz-config/config.yaml"
+    healthcheck:
+      test: ["CMD", "grpc_health_probe", "-addr=localhost:8282", "-connect-timeout=3s"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+# =============================================================================
+# Volumes
+# =============================================================================
+volumes:
+  pgdata:
+    driver: local
+  topaz-data:
+    driver: local
+  topaz-certs:
+    driver: local

@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx tsc *)",
+      "Bash(Select-Object -First 40)",
+      "Bash(Get-ChildItem -Path \"D:\\\\sop-nextjs\" -Force)",
+      "Bash(Select-Object Name, FullName)",
+      "Bash(npx next *)",
+      "PowerShell(Get-Process *)",
+      "PowerShell(Start-Process -FilePath \"cmd.exe\" -ArgumentList \"/c cd /d D:\\\\sop-nextjs\\\\sop-nextjs && npm run dev\" -WindowStyle Normal; Write-Host \"Dev server launched in new window\")",
+      "PowerShell(Start-Process -FilePath \"cmd.exe\" -ArgumentList \"/c cd /d D:\\\\sop-nextjs\\\\sop-nextjs && npm run dev\" -WindowStyle Normal)"
+    ]
+  }
+}
